@@ -1,0 +1,8 @@
+{
+  "name": "Remix نظام حسابات واشتركات ",
+  "description": "تطبيق موبايل متكامل لإدارة أوامر الشغل، الاشتراكات بالأكواد والتنبيهات، مفكرة الحسابات، والنتيجة اليومية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

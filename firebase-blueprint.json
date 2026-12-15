@@ -1,0 +1,566 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "currency", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Admin-owned workspace container holding shared orders, subscriptions, ledger, and calendar.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "logoDataUrl": {
+          "type": "string",
+          "maxLength": 90000,
+          "description": "Optional compressed program logo data URL configured in settings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "ownerEmail", "name", "currency", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Authorized user added by Gmail or Username/Password with assigned role and per-module permissions.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authType": {
+          "type": "string",
+          "enum": ["gmail", "password"]
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "memberUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "memberEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "memberName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["manager", "editor", "accountant", "viewer", "custom"]
+        },
+        "permissions": {
+          "type": "object",
+          "description": "Map of module keys (orders, subscriptions, ledger, calendar) to none, view, or edit."
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["workspaceId", "ownerId", "memberEmail", "memberName", "permissions", "active", "createdAt", "updatedAt"]
+    },
+    "WorkspaceInvite": {
+      "title": "WorkspaceInvite",
+      "description": "Lookup index allowing an invited Gmail or username/password user to discover workspaces they can access.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "workspaceCurrency": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "authType": {
+          "type": "string",
+          "enum": ["gmail", "password"]
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "memberUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "memberEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "memberName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["manager", "editor", "accountant", "viewer", "custom"]
+        },
+        "permissions": {
+          "type": "object",
+          "description": "Mirrored module permissions map."
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["workspaceId", "workspaceName", "ownerId", "ownerEmail", "memberEmail", "memberName", "permissions", "active", "createdAt", "updatedAt"]
+    },
+    "WorkOrder": {
+      "title": "WorkOrder",
+      "description": "Work order request tracked by code, client, priority, status, and due date.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "clientName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "important", "urgent"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "completed", "cancelled"]
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "estimatedAmount": {
+          "type": "number"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "deferred"]
+        },
+        "thumbnailDataUrl": {
+          "type": "string",
+          "maxLength": 90000,
+          "description": "Optional small compressed JPEG/WebP thumbnail data URL for the work item."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "ownerId",
+        "orderCode",
+        "title",
+        "clientName",
+        "details",
+        "priority",
+        "status",
+        "dueDate",
+        "estimatedAmount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubscriptionItem": {
+      "title": "SubscriptionItem",
+      "description": "Subscription record with activation/reference code, start/end schedule, and mobile alert settings.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "endDateTime": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+        },
+        "alertLeadMinutes": {
+          "type": "number"
+        },
+        "alertEnabled": {
+          "type": "boolean"
+        },
+        "alertNotified": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "deferred"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "ownerId",
+        "name",
+        "code",
+        "startDate",
+        "endDateTime",
+        "alertLeadMinutes",
+        "alertEnabled",
+        "alertNotified",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Financial ledger note recording amount, counterparty, date, and what the account was for.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense", "debt"]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "counterparty": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "entryDate": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "settled": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "ownerId",
+        "type",
+        "amount",
+        "reason",
+        "counterparty",
+        "entryDate",
+        "settled",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CalendarReminder": {
+      "title": "CalendarReminder",
+      "description": "Scheduled day detail and mobile reminder alert on the calendar.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "targetTime": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "alertEnabled": {
+          "type": "boolean"
+        },
+        "alertNotified": {
+          "type": "boolean"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "ownerId",
+        "title",
+        "details",
+        "targetDate",
+        "targetTime",
+        "alertEnabled",
+        "alertNotified",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LoginAlert": {
+      "title": "LoginAlert",
+      "description": "Unauthorized login attempt alert readable and manageable exclusively by the system admin.",
+      "type": "object",
+      "properties": {
+        "attemptedIdentity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "method": {
+          "type": "string",
+          "enum": ["password", "gmail"]
+        },
+        "reason": {
+          "type": "string",
+          "enum": ["wrong_credentials", "unauthorized_gmail", "suspended_account"]
+        },
+        "userAgent": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["attemptedIdentity", "method", "reason", "userAgent", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private admin user profile and currency setting."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Workspace root owned exclusively by the system admin."
+    },
+    "/workspaces/{workspaceId}/members/{memberKey}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Authorized users and per-section permissions for a workspace."
+    },
+    "/workspaceInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/WorkspaceInvite" },
+      "description": "Discoverable invites indexed by memberEmail or memberUid."
+    },
+    "/loginAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/LoginAlert" },
+      "description": "Unauthorized login attempts monitored exclusively by the system admin."
+    },
+    "/workspaces/{workspaceId}/workOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/WorkOrder" },
+      "description": "Workspace work order requests."
+    },
+    "/workspaces/{workspaceId}/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/SubscriptionItem" },
+      "description": "Workspace subscriptions with codes and expiration alert schedules."
+    },
+    "/workspaces/{workspaceId}/ledgerEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Workspace financial ledger notes."
+    },
+    "/workspaces/{workspaceId}/calendarReminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/CalendarReminder" },
+      "description": "Workspace calendar day details and alerts."
+    }
+  }
+}
